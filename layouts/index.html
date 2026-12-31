@@ -33,6 +33,10 @@
   .button.main { background: var(--accent); border-color: var(--accent); color: #fff; }
   pre { margin: 0 0 16px; padding: 16px 18px; background: var(--surface); border-radius: 12px; overflow-x: auto; font: 14px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; }
   code { font: 0.92em ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .highlight { position: relative; }
+  .highlight pre { padding-right: 84px; }
+  .copy { position: absolute; top: 8px; right: 8px; padding: 4px 10px; border: 1px solid #75715e; border-radius: 8px; background: #3e3d32; color: #f8f8f2; font: 600 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; cursor: pointer; }
+  .copy:hover, .copy:focus-visible { background: #575649; }
   figure { margin: 24px 0 0; }
   figure img { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--line); }
   figcaption { margin-top: 10px; color: var(--muted); font-size: 15px; }
@@ -73,5 +77,28 @@
 <footer>
   <p>{{ site.Params.footer }}</p>
 </footer>
+<script>
+  // A button on every snippet that copies its text. Without a clipboard, no button.
+  if (navigator.clipboard) {
+    for (const block of document.querySelectorAll(".highlight")) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "copy";
+      button.textContent = "Copy";
+      button.addEventListener("click", async () => {
+        const text = block.querySelector("code").textContent.replace(/\n+$/, "");
+        try {
+          // No newline at the end: a shell would run the last line on paste.
+          await navigator.clipboard.writeText(text);
+          button.textContent = "Copied";
+        } catch {
+          button.textContent = "Not copied";
+        }
+        setTimeout(() => { button.textContent = "Copy"; }, 2000);
+      });
+      block.append(button);
+    }
+  }
+</script>
 </body>
 </html>
