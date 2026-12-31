@@ -1,0 +1,8 @@
+baseURL = "https://year-wrap.github.io/"
+disableKinds = ["rss", "section", "sitemap", "taxonomy", "term"]
+locale = "en"
+title = "year-wrap"
+
+[params]
+footer = "year-wrap is open source under the MIT license. It is not affiliated with, endorsed by or connected to GitHub or LinkedIn; the names say only where the data comes from."
+repository = "https://github.com/year-wrap/year-wrap"

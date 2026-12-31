@@ -1,0 +1,7 @@
+{{- /* A picture is written once, with its light version. The dark one has the same name with "-dark". */ -}}
+{{- $light := .Destination -}}
+{{- $dark := replace $light "-light." "-dark." -}}
+<picture>
+  {{- if ne $dark $light }}<source srcset="{{ $dark | relURL }}" media="(prefers-color-scheme: dark)">{{ end -}}
+  <img src="{{ $light | relURL }}" alt="{{ .PlainText }}"{{ with .Title }} title="{{ . }}"{{ end }} loading="lazy">
+</picture>

@@ -1,0 +1,4 @@
+# Hosted by GitHub, but not yet in the list actionlint knows.
+self-hosted-runner:
+  labels:
+    - ubuntu-26.04-arm
