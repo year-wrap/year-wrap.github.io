@@ -23,10 +23,10 @@ up over the year, then the details.
 
 | Card | What it shows | Made from |
 | --- | --- | --- |
-| [GitHub, you](#github-your-profile) | Contributions, commits, pull requests, reviews, languages and top public repositories | A JSON file saved with the GitHub CLI |
+| [GitHub, you](#github-your-profile) | Your name, workplace and bio; contributions, commits, pull requests, reviews, languages and top public repositories | A JSON file saved with the GitHub CLI |
 | [GitHub, a repository](#github-a-repository) | Commits, pull requests merged, issues closed, releases, stars and contributors | A JSON file saved with the GitHub CLI |
 | [LinkedIn, you](#linkedin-your-profile) | Impressions, followers, engagements and top posts | The export of your content analytics |
-| [LinkedIn, a page](#linkedin-a-page) | Impressions, reactions, comments, reposts, clicks and top posts | The content export of a page you administer |
+| [LinkedIn, a page](#linkedin-a-page) | Impressions, reactions, comments, reposts, clicks, the number of posts and top posts | The content export of a page you administer |
 
 ## Make your card
 
@@ -63,35 +63,15 @@ year-wrap github-script | sh -s -- profile 2026
 ```
 
 This writes `github-profile-2026.json` and prints the command for the next
-step, with the address of your avatar filled in. Then make the card:
+step, with the address of your avatar filled in as the photo:
 
 ```sh
-year-wrap github-profile github-profile-2026.json
+year-wrap github-profile github-profile-2026.json \
+  --photo "https://avatars.githubusercontent.com/u/<your id>?v=4"
 ```
 
-Your name and bio come from the file. The photo, the topics and the light
-theme are options:
-
-```sh
-year-wrap github-profile github-profile-2026.json --force --theme light \
-  --photo "https://avatars.githubusercontent.com/u/<your id>?v=4" \
-  --topic Python --topic Security
-```
-
-More options, each on its own or together:
-
-```sh
-# Your own line in place of the bio, and another name.
-year-wrap github-profile github-profile-2026.json --force \
-  --name "Jane Doe" --description "Maintainer of example things"
-
-# Leave blocks off: the languages and the count of private contributions.
-year-wrap github-profile github-profile-2026.json --force \
-  --hide languages --hide private
-
-# Also write the totals as JSON, next to the GIF.
-year-wrap github-profile github-profile-2026.json --force --summary
-```
+Your name, workplace and bio come from the file. `--name` and `--description`
+draw others in place of the name and the bio.
 
 - The script only reads from GitHub, with one query. To read it before you run
   it, run `year-wrap github-script` on its own.
@@ -110,37 +90,19 @@ year-wrap github-script | sh -s -- repository OWNER/NAME 2026
 year-wrap github-repository github-repository-OWNER-NAME-2026.json
 ```
 
-The name and the description come from the file. For a logo, pass a picture:
-
-```sh
-year-wrap github-repository github-repository-OWNER-NAME-2026.json --force \
-  --photo logo.png
-```
+The name and the description come from the file. `--photo logo.png` adds a
+logo.
 
 ![The three screens of a repository card: commits counting up, a cumulative curve with pull requests, issues, releases and stars, then commits per month and weekday.](img/repository-light.png)
 
 *A repository card. Contributors are counted; they are named only if you ask.*
 
-More options:
-
-```sh
-# Name the five accounts with the most commits. Without this the card names nobody.
-year-wrap github-repository github-repository-OWNER-NAME-2026.json --force \
-  --contributors
-
-# Leave off the comparisons with the year before, and the stars.
-year-wrap github-repository github-repository-OWNER-NAME-2026.json --force \
-  --hide previous-year --hide stars
-
-# Your own line in place of the description of the repository.
-year-wrap github-repository github-repository-OWNER-NAME-2026.json --force \
-  --description "What the project is for"
-```
-
 - Allow about a minute for every 1,500 commits, and longer for a repository
   with tens of thousands of stars.
 - Pull requests merged, issues closed and contributors are compared with the
   year before, such as "+12%".
+- `--contributors` lists the five accounts with the most commits. Without it
+  the card names nobody.
 
 ## LinkedIn
 
@@ -158,49 +120,20 @@ stats on the card, export tomorrow.
    January 1 to December 31.
 5. Press "Export". LinkedIn downloads an `.xlsx` file.
 
-Keep the name of the file: your name on the card is taken from it. Then make
-the card:
-
-```sh
-year-wrap linkedin-profile "AggregateAnalytics_Jane Doe_2026-01-01_2026-12-31.xlsx"
-```
-
-The export holds no photo, headline or topics, so you type them:
+Keep the name of the file: your name on the card is taken from it. The export
+holds no photo or headline, so pass your own:
 
 ```sh
 year-wrap linkedin-profile "AggregateAnalytics_Jane Doe_2026-01-01_2026-12-31.xlsx" \
-  --force --theme light --photo photo.jpg \
-  --description "Staff engineer and open source maintainer" \
-  --topic Python --topic Security
+  --photo photo.jpg --description "Staff engineer and open source maintainer"
 ```
 
 ![The three screens of a LinkedIn card: impressions counting up, a cumulative curve with followers and engagements, then charts and top posts by date.](img/linkedin-light.png)
 
 *A LinkedIn card. Top posts are shown by date and figures only.*
 
-More options, for LinkedIn only:
-
-```sh
-# Who saw your posts: the top job title, industry and company size.
-year-wrap linkedin-profile "AggregateAnalytics_Jane Doe_2026-01-01_2026-12-31.xlsx" \
-  --force --demographics
-
-# What the impressions would have cost as advertising, at a rate per 1,000
-# impressions that you choose. The card marks it as an estimate.
-year-wrap linkedin-profile "AggregateAnalytics_Jane Doe_2026-01-01_2026-12-31.xlsx" \
-  --force --cpm 25 --currency EUR
-
-# One calendar year of a longer export, or any part of it.
-year-wrap linkedin-profile "AggregateAnalytics_Jane Doe_2025-06-01_2026-05-31.xlsx" \
-  --force --year 2026
-year-wrap linkedin-profile "AggregateAnalytics_Jane Doe_2026-01-01_2026-12-31.xlsx" \
-  --force --from 2026-04-01 --to 2026-09-30
-
-# Leave blocks off: the top posts and the new followers.
-year-wrap linkedin-profile "AggregateAnalytics_Jane Doe_2026-01-01_2026-12-31.xlsx" \
-  --force --hide top-posts --hide followers
-```
-
+- `--demographics` adds who saw your posts: the top job title, industry and
+  company size.
 - Only personal profiles in English are supported.
 
 ### LinkedIn: a page
@@ -226,18 +159,6 @@ year-wrap linkedin-page page-content.xlsx --name "Your Page" \
 
 *A LinkedIn page card.*
 
-More options:
-
-```sh
-# The light theme, with the totals as JSON next to the GIF.
-year-wrap linkedin-page page-content.xlsx --name "Your Page" --force \
-  --theme light --summary
-
-# Leave blocks off: the clicks and the top posts.
-year-wrap linkedin-page page-content.xlsx --name "Your Page" --force \
-  --hide clicks --hide top-posts
-```
-
 - Figures are organic and sponsored together.
 - A post is shown by its date and figures only. Its title, link and author are
   never read from the file.
@@ -248,13 +169,12 @@ year-wrap linkedin-page page-content.xlsx --name "Your Page" --force \
 | --- | --- |
 | `--description TEXT` | Draw a line under the name. For GitHub it replaces the bio |
 | `--force` | Overwrite existing output files |
-| `--hide BLOCK` | Leave a block off the card; repeatable |
 | `--name TEXT` | Draw this name instead of the one from the file |
 | `--photo PATH_OR_URL` | Draw a picture above the name, cut to a circle |
 | `--summary` | Also write the totals as JSON, named like the animation |
 | `--theme NAME` | Colors of the card: `dark` (default) or `light` |
 
-Each command lists its own options and the blocks it can hide:
+Each command lists its own options:
 
 ```sh
 year-wrap linkedin-profile --help
@@ -291,8 +211,8 @@ Make my 2026 year-in-review cards with year-wrap
 
    Then run `year-wrap linkedin-profile "<the path I give you>"`.
 
-4. Ask me for a photo, a description and topics, and pass only what I give
-   you. Do not look any of them up.
+4. Ask me for a photo and a description, and pass only what I give you. Do not
+   look them up.
 
 5. Do not open my data files, the JSON summaries or the GIFs. Tell me only the
    status lines and the paths the tool prints.
