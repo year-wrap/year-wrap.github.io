@@ -21,39 +21,184 @@ this page is made up.*
 Each one is a 1080 by 1350 GIF: an intro with the headline number, how it added
 up over the year, then the details.
 
-| Card | What it shows | Command |
+| Card | What it shows | Made from |
 | --- | --- | --- |
-| GitHub, you | Contributions, commits, pull requests, reviews, languages and top public repositories | `year-wrap github-profile` |
-| GitHub, a repository | Commits, pull requests merged, issues closed, releases, stars and contributors | `year-wrap github-repository` |
-| LinkedIn, you | Impressions, followers, engagements and top posts from your creator analytics export | `year-wrap linkedin-profile` |
-| LinkedIn, a page | Impressions, reactions, comments, reposts and clicks from a page's content export | `year-wrap linkedin-page` |
+| [GitHub, you](#github-your-profile) | Contributions, commits, pull requests, reviews, languages and top public repositories | A JSON file saved with the GitHub CLI |
+| [GitHub, a repository](#github-a-repository) | Commits, pull requests merged, issues closed, releases, stars and contributors | A JSON file saved with the GitHub CLI |
+| [LinkedIn, you](#linkedin-your-profile) | Impressions, followers, engagements and top posts | The export of your content analytics |
+| [LinkedIn, a page](#linkedin-a-page) | Impressions, reactions, comments, reposts, clicks and top posts | The content export of a page you administer |
 
-![The three screens of a LinkedIn card: impressions counting up, a cumulative curve with followers and engagements, then charts and top posts by date.](img/linkedin-light.png)
+## Make your card
 
-*A LinkedIn card. Top posts are shown by date and figures only.*
+1. Install year-wrap. It needs Python 3.15, on Linux, macOS or Windows.
+2. Get your data yourself: one script for GitHub, or the "Export" button of
+   LinkedIn.
+3. Run one command on the file. The GIF is written to `output/`.
+
+```sh
+pip install year-wrap
+year-wrap --version
+```
+
+The steps for each platform follow. The [README][readme] has every option and
+an install with all dependencies pinned by hash.
+
+## GitHub
+
+year-wrap does not call GitHub. You fetch your own data with the
+[GitHub CLI](https://cli.github.com), and year-wrap reads the file. Check first
+that `gh` is signed in to the right account:
+
+```sh
+gh auth status
+```
+
+### GitHub: your profile
+
+year-wrap carries a shell script that asks GitHub for a year of your
+contributions. Print it and pipe it to `sh` with the year:
+
+```sh
+year-wrap github-script | sh -s -- profile 2026
+```
+
+This writes `github-profile-2026.json` and prints the command for the next
+step, with the address of your avatar filled in. Then make the card:
+
+```sh
+year-wrap github-profile github-profile-2026.json
+```
+
+Your name and bio come from the file. The photo, the topics and the light
+theme are options:
+
+```sh
+year-wrap github-profile github-profile-2026.json --force --theme light \
+  --photo "https://avatars.githubusercontent.com/u/<your id>?v=4" \
+  --topic Python --topic Security
+```
+
+- The script only reads from GitHub, with one query. To read it before you run
+  it, run `year-wrap github-script` on its own.
+- Private contributions count in the totals if your token can see them. Private
+  repositories are never named on the card.
+- The file may name private repositories. Keep it out of public places.
+
+### GitHub: a repository
+
+A card about one repository instead of one person: any repository your `gh`
+account can read. The same script saves the data, with the owner, the name and
+the year:
+
+```sh
+year-wrap github-script | sh -s -- repository OWNER/NAME 2026
+year-wrap github-repository github-repository-OWNER-NAME-2026.json
+```
+
+The name and the description come from the file. For a logo, pass a picture:
+
+```sh
+year-wrap github-repository github-repository-OWNER-NAME-2026.json --force \
+  --photo logo.png
+```
 
 ![The three screens of a repository card: commits counting up, a cumulative curve with pull requests, issues, releases and stars, then commits per month and weekday.](img/repository-light.png)
 
 *A repository card. Contributors are counted; they are named only if you ask.*
 
+- Allow about a minute for every 1,500 commits, and longer for a repository
+  with tens of thousands of stars.
+- Pull requests merged, issues closed and contributors are compared with the
+  year before, such as "+12%".
+- `--contributors` lists the five accounts with the most commits. Without it
+  the card names nobody.
+
+## LinkedIn
+
+year-wrap never contacts LinkedIn. You download an export, and year-wrap reads
+it. LinkedIn's figures are normally about 24 hours behind: if you want today's
+stats on the card, export tomorrow.
+
+### LinkedIn: your profile
+
+1. On LinkedIn, open your profile.
+2. Find the Analytics section, right below your summary, and press "Show all".
+3. Open "Content analytics". You can also go straight to
+   <https://www.linkedin.com/analytics/creator/content/>.
+4. Change the date range from "Past 7 days" to "Custom", and choose the year:
+   January 1 to December 31.
+5. Press "Export". LinkedIn downloads an `.xlsx` file.
+
+Keep the name of the file: your name on the card is taken from it. Then make
+the card:
+
+```sh
+year-wrap linkedin-profile "AggregateAnalytics_Jane Doe_2026-01-01_2026-12-31.xlsx"
+```
+
+The export holds no photo, headline or topics, so you type them:
+
+```sh
+year-wrap linkedin-profile "AggregateAnalytics_Jane Doe_2026-01-01_2026-12-31.xlsx" \
+  --force --theme light --photo photo.jpg \
+  --description "Staff engineer and open source maintainer" \
+  --topic Python --topic Security
+```
+
+![The three screens of a LinkedIn card: impressions counting up, a cumulative curve with followers and engagements, then charts and top posts by date.](img/linkedin-light.png)
+
+*A LinkedIn card. Top posts are shown by date and figures only.*
+
+- `--demographics` adds who saw your posts: the top job title, industry and
+  company size.
+- `--cpm 25 --currency EUR` adds what the impressions would have cost as
+  advertising, marked as an estimate.
+- Only personal profiles in English are supported.
+
+### LinkedIn: a page
+
+A card about a page you administer.
+
+1. Open the page as an admin and go to Analytics, then Content. The address is
+   `https://www.linkedin.com/company/<company ID>/admin/analytics/updates/`,
+   with the numeric ID of your page in place of `<company ID>`.
+2. Choose the date range, up to a year.
+3. Press "Export". LinkedIn downloads an `.xls` file.
+4. Open the file in Excel, Numbers or LibreOffice and save it as `.xlsx`.
+   Change nothing else.
+
+The export does not hold the name of the page, so pass it:
+
+```sh
+year-wrap linkedin-page page-content.xlsx --name "Your Page" \
+  --description "What the page is about" --photo logo.png
+```
+
 ![The three screens of a LinkedIn page card: impressions counting up, a cumulative curve with reactions, comments, reposts and clicks, then charts and top posts by date.](img/page-light.png)
 
 *A LinkedIn page card.*
 
-## Make your card
+- Figures are organic and sponsored together.
+- A post is shown by its date and figures only. Its title, link and author are
+  never read from the file.
 
-1. Get your data yourself: one script for GitHub, or the "Export" button
-   of your [LinkedIn analytics](https://www.linkedin.com/analytics/creator/content/).
-2. Install year-wrap. It needs Python 3.15.
-3. Run one command on the file. The GIF is written to `output/`.
+## Options for every card
+
+| Option | Effect |
+| --- | --- |
+| `--description TEXT` | Draw a line under the name. For GitHub it replaces the bio |
+| `--force` | Overwrite existing output files |
+| `--hide BLOCK` | Leave a block off the card; repeatable |
+| `--name TEXT` | Draw this name instead of the one from the file |
+| `--photo PATH_OR_URL` | Draw a picture above the name, cut to a circle |
+| `--summary` | Also write the totals as JSON, named like the animation |
+| `--theme NAME` | Colors of the card: `dark` (default) or `light` |
+
+Each command lists its own options and the blocks it can hide:
 
 ```sh
-pip install year-wrap
-year-wrap github-profile github-profile-2026.json --theme dark
+year-wrap linkedin-profile --help
 ```
-
-The [README][readme] has the exact steps for each source, every option, and an
-install with all dependencies pinned by hash.
 
 ## What it does with your data
 
