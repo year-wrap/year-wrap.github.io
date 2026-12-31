@@ -16,7 +16,7 @@ title: "year-wrap: a year-in-review card from your own data"
 *The three screens of a GitHub card. Every name and number in the examples on
 this page is made up.*
 
-## Four cards
+## Five cards
 
 Each one is a 1080 by 1350 GIF: an intro with the headline number, how it added
 up over the year, then the details.
@@ -25,6 +25,7 @@ up over the year, then the details.
 | --- | --- | --- |
 | [GitHub, you](#github-your-profile) | Your name, workplace and bio; contributions, commits, pull requests, reviews, languages and top public repositories | A JSON file saved with the GitHub CLI |
 | [GitHub, a repository](#github-a-repository) | Commits, pull requests merged, issues closed, releases, stars and contributors | A JSON file saved with the GitHub CLI |
+| [GitHub, an organization](#github-an-organization) | The public repositories of an organization added up: contributions, contributors, pull requests, issues, releases, stars, forks, new repositories and the top five repositories | A JSON file saved with the GitHub CLI |
 | [LinkedIn, you](#linkedin-your-profile) | Impressions, followers, engagements and top posts | The export of your content analytics |
 | [LinkedIn, a page](#linkedin-a-page) | Impressions, reactions, comments, reposts, clicks, the number of posts and top posts | The content export of a page you administer |
 
@@ -71,7 +72,8 @@ year-wrap github-profile github-profile-2026.json \
 ```
 
 Your name, workplace and bio come from the file. `--name` and `--description`
-draw others in place of the name and the bio.
+draw others in place of the name and the bio, and `--no-description` leaves
+the bio out.
 
 - The script only reads from GitHub, with one query. To read it before you run
   it, run `year-wrap github-script` on its own.
@@ -91,7 +93,7 @@ year-wrap github-repository github-repository-OWNER-NAME-2026.json
 ```
 
 The name and the description come from the file. `--photo logo.png` adds a
-logo.
+logo, and `--no-description` leaves the description out.
 
 ![The three screens of a repository card: commits counting up, a cumulative curve with pull requests, issues, releases and stars, then commits per month and weekday.](img/repository-light.png)
 
@@ -103,6 +105,35 @@ logo.
   year before, such as "+12%".
 - `--contributors` lists the five accounts with the most commits. Without it
   the card names nobody.
+
+### GitHub: an organization
+
+A card about every public repository of one organization, added up. The same
+script saves the data, with the name of the organization and the year:
+
+```sh
+year-wrap github-script | sh -s -- organization NAME 2026
+year-wrap github-organization github-organization-NAME-2026.json
+```
+
+The name and the description come from the page of the organization.
+`--photo logo.png` adds a logo, and `--no-description` leaves the description
+out.
+
+![The three screens of an organization card: contributions counting up, a cumulative curve with repositories, contributors and commits, then stars, forks, new repositories and contributors as they grew, with the top repositories and languages.](img/organization-light.png)
+
+*An organization card. It names repositories, and no person.*
+
+- Only public repositories are read, whatever your account can see. Forks are
+  left out: their commits are those of the repositories they were made from.
+- A repository is read when something happened in it in the year or the year
+  before. Pull requests merged, issues closed, releases, new stars, new forks,
+  commits and contributors are compared with the year before.
+- A large organization takes a while. The script waits when GitHub allows no
+  more requests, and a run that was stopped goes on where it was when you run
+  the same command again in the same directory.
+- To try it on a few repositories first, name them after the year:
+  `organization NAME 2026 FIRST SECOND`.
 
 ## LinkedIn
 
@@ -167,12 +198,17 @@ year-wrap linkedin-page page-content.xlsx --name "Your Page" \
 
 | Option | Effect |
 | --- | --- |
+| `--color NAME_OR_HEX` | Main color of the charts and figures: `blue`, `green` (default), `orange`, `pink`, `purple`, `teal`, or a hex code such as `#8250df` |
 | `--description TEXT` | Draw a line under the name. For GitHub it replaces the bio |
 | `--force` | Overwrite existing output files |
 | `--name TEXT` | Draw this name instead of the one from the file |
+| `--no-description` | GitHub cards only: draw no line under the name, not even the one from the file |
 | `--photo PATH_OR_URL` | Draw a picture above the name, cut to a circle |
 | `--summary` | Also write the totals as JSON, named like the animation |
 | `--theme NAME` | Colors of the card: `dark` (default) or `light` |
+
+A hex code that is too close to the background of the theme is refused: a
+color that reads well on the dark theme may need a deeper one on the light.
 
 Each command lists its own options:
 
@@ -218,9 +254,9 @@ Make my 2026 year-in-review cards with year-wrap
    status lines and the paths the tool prints.
 ```
 
-For a repository or a LinkedIn page, name it in the prompt: the commands are in
-the sections above. A file you saved from LinkedIn is from yesterday at best,
-because its figures are about 24 hours behind.
+For a repository, an organization or a LinkedIn page, name it in the prompt:
+the commands are in the sections above. A file you saved from LinkedIn is
+from yesterday at best, because its figures are about 24 hours behind.
 
 The repository also has a [skill for Claude Code][skill] that holds these
 rules, so the prompt can be one line: "make my year-wrap card from this file".
@@ -233,8 +269,8 @@ it.
 - It runs offline. The one network request it can make is for a photo you give
   as a URL, before your file is opened.
 - It prints status lines and file paths, never values from your file.
-- Private GitHub repositories are never named. Other people are named only when
-  you ask for it.
+- Private GitHub repositories are never named, and an organization card leaves
+  them out whole. Other people are named only when you ask for it.
 - It uses no AI: the same file gives the same card.
 
 The README says [how to verify these claims][verify] yourself.
