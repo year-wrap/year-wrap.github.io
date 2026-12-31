@@ -78,6 +78,21 @@ year-wrap github-profile github-profile-2026.json --force --theme light \
   --topic Python --topic Security
 ```
 
+More options, each on its own or together:
+
+```sh
+# Your own line in place of the bio, and another name.
+year-wrap github-profile github-profile-2026.json --force \
+  --name "Jane Doe" --description "Maintainer of example things"
+
+# Leave blocks off: the languages and the count of private contributions.
+year-wrap github-profile github-profile-2026.json --force \
+  --hide languages --hide private
+
+# Also write the totals as JSON, next to the GIF.
+year-wrap github-profile github-profile-2026.json --force --summary
+```
+
 - The script only reads from GitHub, with one query. To read it before you run
   it, run `year-wrap github-script` on its own.
 - Private contributions count in the totals if your token can see them. Private
@@ -106,12 +121,26 @@ year-wrap github-repository github-repository-OWNER-NAME-2026.json --force \
 
 *A repository card. Contributors are counted; they are named only if you ask.*
 
+More options:
+
+```sh
+# Name the five accounts with the most commits. Without this the card names nobody.
+year-wrap github-repository github-repository-OWNER-NAME-2026.json --force \
+  --contributors
+
+# Leave off the comparisons with the year before, and the stars.
+year-wrap github-repository github-repository-OWNER-NAME-2026.json --force \
+  --hide previous-year --hide stars
+
+# Your own line in place of the description of the repository.
+year-wrap github-repository github-repository-OWNER-NAME-2026.json --force \
+  --description "What the project is for"
+```
+
 - Allow about a minute for every 1,500 commits, and longer for a repository
   with tens of thousands of stars.
 - Pull requests merged, issues closed and contributors are compared with the
   year before, such as "+12%".
-- `--contributors` lists the five accounts with the most commits. Without it
-  the card names nobody.
 
 ## LinkedIn
 
@@ -149,10 +178,29 @@ year-wrap linkedin-profile "AggregateAnalytics_Jane Doe_2026-01-01_2026-12-31.xl
 
 *A LinkedIn card. Top posts are shown by date and figures only.*
 
-- `--demographics` adds who saw your posts: the top job title, industry and
-  company size.
-- `--cpm 25 --currency EUR` adds what the impressions would have cost as
-  advertising, marked as an estimate.
+More options, for LinkedIn only:
+
+```sh
+# Who saw your posts: the top job title, industry and company size.
+year-wrap linkedin-profile "AggregateAnalytics_Jane Doe_2026-01-01_2026-12-31.xlsx" \
+  --force --demographics
+
+# What the impressions would have cost as advertising, at a rate per 1,000
+# impressions that you choose. The card marks it as an estimate.
+year-wrap linkedin-profile "AggregateAnalytics_Jane Doe_2026-01-01_2026-12-31.xlsx" \
+  --force --cpm 25 --currency EUR
+
+# One calendar year of a longer export, or any part of it.
+year-wrap linkedin-profile "AggregateAnalytics_Jane Doe_2025-06-01_2026-05-31.xlsx" \
+  --force --year 2026
+year-wrap linkedin-profile "AggregateAnalytics_Jane Doe_2026-01-01_2026-12-31.xlsx" \
+  --force --from 2026-04-01 --to 2026-09-30
+
+# Leave blocks off: the top posts and the new followers.
+year-wrap linkedin-profile "AggregateAnalytics_Jane Doe_2026-01-01_2026-12-31.xlsx" \
+  --force --hide top-posts --hide followers
+```
+
 - Only personal profiles in English are supported.
 
 ### LinkedIn: a page
@@ -178,6 +226,18 @@ year-wrap linkedin-page page-content.xlsx --name "Your Page" \
 
 *A LinkedIn page card.*
 
+More options:
+
+```sh
+# The light theme, with the totals as JSON next to the GIF.
+year-wrap linkedin-page page-content.xlsx --name "Your Page" --force \
+  --theme light --summary
+
+# Leave blocks off: the clicks and the top posts.
+year-wrap linkedin-page page-content.xlsx --name "Your Page" --force \
+  --hide clicks --hide top-posts
+```
+
 - Figures are organic and sponsored together.
 - A post is shown by its date and figures only. Its title, link and author are
   never read from the file.
@@ -200,6 +260,54 @@ Each command lists its own options and the blocks it can hide:
 year-wrap linkedin-profile --help
 ```
 
+## With an AI assistant
+
+year-wrap uses no AI, but a coding assistant such as Claude Code can run it for
+you. You still get the data yourself: the assistant cannot export your LinkedIn
+analytics, and the GitHub script is yours to run, with your own sign-in. A
+prompt like this one tells it so:
+
+```text
+Make my 2026 year-in-review cards with year-wrap
+(https://github.com/year-wrap/year-wrap). Follow its README.
+
+1. Check that it is installed with `year-wrap --version`. If it is not, ask me
+   before you run `pip install year-wrap`. It needs Python 3.15.
+
+2. GitHub. Do not fetch my data yourself. Tell me to run these two commands,
+   and wait until I say they are done:
+
+     gh auth status
+     year-wrap github-script | sh -s -- profile 2026
+
+   Then run `year-wrap github-profile github-profile-2026.json`.
+
+3. LinkedIn. You cannot get this file. Tell me to export it, and wait for the
+   path of the download:
+
+   - open https://www.linkedin.com/analytics/creator/content/
+   - change the date range to "Custom", January 1 to December 31, 2026
+   - press "Export", and keep the name of the file as it is
+
+   Then run `year-wrap linkedin-profile "<the path I give you>"`.
+
+4. Ask me for a photo, a description and topics, and pass only what I give
+   you. Do not look any of them up.
+
+5. Do not open my data files, the JSON summaries or the GIFs. Tell me only the
+   status lines and the paths the tool prints.
+```
+
+For a repository or a LinkedIn page, name it in the prompt: the commands are in
+the sections above. A file you saved from LinkedIn is from yesterday at best,
+because its figures are about 24 hours behind.
+
+The repository also has a [skill for Claude Code][skill] that holds these
+rules, so the prompt can be one line: "make my year-wrap card from this file".
+Either way the rules are instructions, not a lock: nothing technical stops a
+model from opening a file, and the paths and anything you type do pass through
+it.
+
 ## What it does with your data
 
 - It runs offline. The one network request it can make is for a photo you give
@@ -212,4 +320,5 @@ year-wrap linkedin-profile --help
 The README says [how to verify these claims][verify] yourself.
 
 [readme]: https://github.com/year-wrap/year-wrap#readme
+[skill]: https://github.com/year-wrap/year-wrap/tree/main/skill/year-wrap
 [verify]: https://github.com/year-wrap/year-wrap#how-to-verify-the-privacy-claims
